@@ -73,11 +73,26 @@ async function userLoginController(req, res) {
     await emailService.sendRegistrationEmail(user.email, user.name);
 }
 
+/*user logout controller function*/
+
+async function userLogoutController(req, res) {
+    const token = req.cookies.token || req.headers['authorization']?.split(' ')[1];
+
+    if (!token) {
+        return res.status(200).json({ message: 'Already logged out' });
+    }
+
+    res.cookie('token', '', { expires: new Date(0) });
+    await tokenBlackListModel.create({ token: token }); 
+    res.status(200).json({ message: 'Logged out successfully' });   
+    }
+   
 
 
 
 module.exports = {
     userRegisterController,
-    userLoginController
+    userLoginController,
+    userLogoutController
 }
 
